@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "MongoDB": {
+      "command": "npx",
+      "args": ["-y", "mongodb-mcp-server@latest", "--readOnly"],
+      "env": {
+        "MDB_MCP_CONNECTION_STRING": "PASTE_THE_READ_ONLY_USER_CONNECTION_STRING_HERE_ON_YOUR_LAPTOP_ONLY"
+      }
+    }
+  }
+}

@@ -1,0 +1,12 @@
+# Spark jobs run on Dataproc (image 2.2: Spark 3.5, Python 3.11); these are for Cloud Shell / laptop steps
+duckdb
+pandas
+pyarrow
+matplotlib
+pymongo>=4.7
+streamlit
+altair
+pydeck
+pyshp
+pyproj
+shapely>=2.0

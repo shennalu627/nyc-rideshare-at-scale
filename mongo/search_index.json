@@ -1,0 +1,18 @@
+{
+  "mappings": {
+    "dynamic": false,
+    "fields": {
+      "zone_name": [
+        {"type": "string", "analyzer": "lucene.standard"},
+        {"type": "autocomplete", "analyzer": "lucene.standard", "tokenization": "edgeGram",
+         "minGrams": 2, "maxGrams": 15, "foldDiacritics": true}
+      ],
+      "borough": {"type": "string", "analyzer": "lucene.standard"},
+      "service_zone": {"type": "string", "analyzer": "lucene.standard"},
+      "in_crz": {"type": "boolean"}
+    }
+  },
+  "synonyms": [
+    {"name": "zone_synonyms", "analyzer": "lucene.standard", "source": {"collection": "zone_synonyms"}}
+  ]
+}

@@ -1,0 +1,74 @@
+jobs:
+- stepId: ingest
+  pysparkJob:
+    mainPythonFileUri: gs://project-aec8390f-923e-4acf-966-nyc-rideshare/code/ingest.py
+    args: [--bucket, project-aec8390f-923e-4acf-966-nyc-rideshare, --start, '2019-02', --end, '2026-12']
+- stepId: fact-2025
+  prerequisiteStepIds: [ingest]
+  pysparkJob:
+    mainPythonFileUri: gs://project-aec8390f-923e-4acf-966-nyc-rideshare/code/build_fact_trip.py
+    args: [--raw, gs://project-aec8390f-923e-4acf-966-nyc-rideshare/raw/fhvhv, --zones, gs://project-aec8390f-923e-4acf-966-nyc-rideshare/raw/ref/taxi_zone_lookup.csv, --out, gs://project-aec8390f-923e-4acf-966-nyc-rideshare/lake, --year, '2025']
+- stepId: fact-2024
+  prerequisiteStepIds: [fact-2025]
+  pysparkJob:
+    mainPythonFileUri: gs://project-aec8390f-923e-4acf-966-nyc-rideshare/code/build_fact_trip.py
+    args: [--raw, gs://project-aec8390f-923e-4acf-966-nyc-rideshare/raw/fhvhv, --zones, gs://project-aec8390f-923e-4acf-966-nyc-rideshare/raw/ref/taxi_zone_lookup.csv, --out, gs://project-aec8390f-923e-4acf-966-nyc-rideshare/lake, --year, '2024']
+- stepId: fact-2026
+  prerequisiteStepIds: [fact-2024]
+  pysparkJob:
+    mainPythonFileUri: gs://project-aec8390f-923e-4acf-966-nyc-rideshare/code/build_fact_trip.py
+    args: [--raw, gs://project-aec8390f-923e-4acf-966-nyc-rideshare/raw/fhvhv, --zones, gs://project-aec8390f-923e-4acf-966-nyc-rideshare/raw/ref/taxi_zone_lookup.csv, --out, gs://project-aec8390f-923e-4acf-966-nyc-rideshare/lake, --year, '2026']
+- stepId: fact-2023
+  prerequisiteStepIds: [fact-2026]
+  pysparkJob:
+    mainPythonFileUri: gs://project-aec8390f-923e-4acf-966-nyc-rideshare/code/build_fact_trip.py
+    args: [--raw, gs://project-aec8390f-923e-4acf-966-nyc-rideshare/raw/fhvhv, --zones, gs://project-aec8390f-923e-4acf-966-nyc-rideshare/raw/ref/taxi_zone_lookup.csv, --out, gs://project-aec8390f-923e-4acf-966-nyc-rideshare/lake, --year, '2023']
+- stepId: fact-2022
+  prerequisiteStepIds: [fact-2023]
+  pysparkJob:
+    mainPythonFileUri: gs://project-aec8390f-923e-4acf-966-nyc-rideshare/code/build_fact_trip.py
+    args: [--raw, gs://project-aec8390f-923e-4acf-966-nyc-rideshare/raw/fhvhv, --zones, gs://project-aec8390f-923e-4acf-966-nyc-rideshare/raw/ref/taxi_zone_lookup.csv, --out, gs://project-aec8390f-923e-4acf-966-nyc-rideshare/lake, --year, '2022']
+- stepId: agg-2022-onward
+  prerequisiteStepIds: [fact-2022]
+  pysparkJob:
+    mainPythonFileUri: gs://project-aec8390f-923e-4acf-966-nyc-rideshare/code/build_agg.py
+    args: [--lake, gs://project-aec8390f-923e-4acf-966-nyc-rideshare/lake]
+- stepId: fact-2021
+  prerequisiteStepIds: [agg-2022-onward]
+  pysparkJob:
+    mainPythonFileUri: gs://project-aec8390f-923e-4acf-966-nyc-rideshare/code/build_fact_trip.py
+    args: [--raw, gs://project-aec8390f-923e-4acf-966-nyc-rideshare/raw/fhvhv, --zones, gs://project-aec8390f-923e-4acf-966-nyc-rideshare/raw/ref/taxi_zone_lookup.csv, --out, gs://project-aec8390f-923e-4acf-966-nyc-rideshare/lake, --year, '2021']
+- stepId: fact-2020
+  prerequisiteStepIds: [fact-2021]
+  pysparkJob:
+    mainPythonFileUri: gs://project-aec8390f-923e-4acf-966-nyc-rideshare/code/build_fact_trip.py
+    args: [--raw, gs://project-aec8390f-923e-4acf-966-nyc-rideshare/raw/fhvhv, --zones, gs://project-aec8390f-923e-4acf-966-nyc-rideshare/raw/ref/taxi_zone_lookup.csv, --out, gs://project-aec8390f-923e-4acf-966-nyc-rideshare/lake, --year, '2020']
+- stepId: fact-2019
+  prerequisiteStepIds: [fact-2020]
+  pysparkJob:
+    mainPythonFileUri: gs://project-aec8390f-923e-4acf-966-nyc-rideshare/code/build_fact_trip.py
+    args: [--raw, gs://project-aec8390f-923e-4acf-966-nyc-rideshare/raw/fhvhv, --zones, gs://project-aec8390f-923e-4acf-966-nyc-rideshare/raw/ref/taxi_zone_lookup.csv, --out, gs://project-aec8390f-923e-4acf-966-nyc-rideshare/lake, --year, '2019']
+- stepId: agg-full-history
+  prerequisiteStepIds: [fact-2019]
+  pysparkJob:
+    mainPythonFileUri: gs://project-aec8390f-923e-4acf-966-nyc-rideshare/code/build_agg.py
+    args: [--lake, gs://project-aec8390f-923e-4acf-966-nyc-rideshare/lake]
+placement:
+  managedCluster:
+    clusterName: rideshare-full
+    config:
+      gceClusterConfig:
+        zoneUri: us-central1-c
+        internalIpOnly: false     # image 2.2 defaults to internal-only, which blocks downloading from TLC
+      masterConfig:
+        numInstances: 1
+        machineTypeUri: n2-standard-4
+        diskConfig:
+          bootDiskSizeGb: 100
+      workerConfig:
+        numInstances: 3
+        machineTypeUri: n2-standard-8
+        diskConfig:
+          bootDiskSizeGb: 300
+      softwareConfig:
+        imageVersion: 2.2-debian12

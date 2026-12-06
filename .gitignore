@@ -1,0 +1,12 @@
+# never commit secrets or data
+.env
+*.env
+claude_desktop_config.json
+**/secrets.toml
+results*/
+*.zip
+*.parquet
+*.csv.gz
+data/
+__pycache__/
+*.pyc
